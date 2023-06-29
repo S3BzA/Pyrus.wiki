@@ -44,9 +44,9 @@ cv.imwrite("output.jpg", output_image)
 ```
 
 ## Version 2.0: Revenge of the List
-At this point I realised after Googling for a bit that list comprehension is what all the cool kids use these days. By removing some loops and coming up with more intelligent ways of manipulating the image performance time was cleft in twain (was actually only about 30% faster but twain sounds funnier).
+At this point I realised after Googling for a bit that list comprehension is what all the cool kids use these days. By removing some loops and coming up with more intelligent ways of manipulating the image, performance time was cleft in twain (was actually only about 30% faster but twain sounds funnier).
 
-There was still a long way to go as I was able to go to the toilet and return in time to see the script finish.
+There was still a long way to go as this version had a minor flaw. It would use approximately **26GB** of RAM with HD images (my machine is blessed with 32GB) which was not ideal and thus required some effort beyond that of a distracted student.
 
 ```python
 # Version 2.0
@@ -61,7 +61,7 @@ image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
 hex_values = [
     '#00FFFF',
     '#F0FFFF',
-    ...
+    #...
     '#89CFF0',
     '#0000FF',
     '#7393B3'
@@ -77,3 +77,5 @@ output_image = sim_colour.astype(np.uint8)
 output_image = cv.cvtColor(output_image, cv.COLOR_RGB2BGR)
 cv.imwrite("output2.jpg", output_image)
 ```
+
+## Version 3.0: How would Markus Persson optimise memory usage?
