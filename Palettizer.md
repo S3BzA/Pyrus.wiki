@@ -79,3 +79,44 @@ cv.imwrite("output2.jpg", output_image)
 ```
 
 ## Version 3.0: How would Markus Persson optimise memory usage?
+I previously mentioned I am an avid enjoyer of Minecraft, of which Mr. Persson is the creator. I realise that when playing, Minecraft does not load render the entirety of it's virtual landscape at once (as your computer would most likely combust spontaneously in spectacular fashion) and instead would load 16x16x16 blocks at a time, referred to as chunks. For lack of a better term, I used this 'chunking' methodology for Palettizer which greatly reduced its memory usage but at the cost of some speed.
+
+I set the chunk size to a static value of 100px x 100px to start off with. If it were not for future optimisations that made chunking obsolete, I would most likely have made it so that a chunk was a percentage of the image's width and height as using a size of 100 on a 150px x 150px image will have been suboptimal.
+
+```python
+import cv2 as cv
+import numpy as np
+from matplotlib import colors
+
+chunk_size = 100  # Adjust this value as per your requirements
+
+image = cv.imread('igaimg.jpg', cv.IMREAD_COLOR)
+image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
+
+hex_values = [
+    '#00FFFF',
+    '#F0FFFF',
+    '#89CFF0',
+    #...
+    '#4682B4',
+    '#008080',
+    '#40E0D0',
+    '#0437F2',
+    '#40B5AD',
+    '#0818A8'
+]
+colours = np.array([colors.hex2color(hex_value) for hex_value in hex_values])
+colours = (colours * 255).astype(int)
+
+output_image = np.zeros_like(image)
+
+for i in range(0, image.shape[0], chunk_size):
+    for j in range(0, image.shape[1], chunk_size):
+        chunk = image[i:i+chunk_size, j:j+chunk_size]
+        distances = np.linalg.norm(colours[:, np.newaxis, np.newaxis] - chunk, axis=-1)
+        sim_colour = colours[np.argmin(distances, axis=0)]
+        output_image[i:i+chunk_size, j:j+chunk_size] = sim_colour.astype(np.uint8)
+
+output_image = cv.cvtColor(output_image, cv.COLOR_RGB2BGR)
+cv.imwrite("output3.jpg", output_image)
+``` 
