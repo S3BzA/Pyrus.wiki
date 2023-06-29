@@ -182,9 +182,9 @@ cv.imwrite("output4.jpg", output_image)
 
 ```
 ## Version 5.0 (latest): import BarryAllen #lol
-I was stuck at Version 4.0 for a while. It was good enough. It did 12000x9000 (25MB) images in just over a minute (which being an extreme use-case I accepted). But being bored I realised that I study amongst other nerds in CompSci and outsourced my problems to other bored people in what can be compared to a real-life implementation of multithreading. One particular peer realised that not only was there a better way, the way was such a drastic improvement that it justified abandoning the chunking + threading combo entirely. The key was OpenCL, more specifically, PyOpenCL which "lets you access GPUs and other massively parallel compute devices from Python." (https://pypi.org/project/pyopencl/)
+I was stuck at Version 4.0 for a while. It was good enough. It did 12000x9000 (25MB) images in just over a minute (which being an extreme use-case I accepted). But being bored I realised that I study amongst other nerds in CompSci and outsourced my problems to other bored people in what can be compared to a real-life implementation of multithreading. One particular peer realised that not only was there a better way, but the way was such a drastic improvement that it justified abandoning the chunking + threading combo entirely. The key was OpenCL, more specifically, PyOpenCL which "lets you access GPUs and other massively parallel compute devices from Python." (https://pypi.org/project/pyopencl/)
 
-This made me sad as I liked version 4.0 like the child I don't have. However, my impatience won me over when I saw that the OpenCL implementation took 3 seconds to run for a 12000x9000 image, boasting an approximate 22x performance boost.
+This made me sad as I was proud of version 4.0 in the same way you are proud of that art project your gran hangs up on her fridge from when you were in grade 3. However, my impatience won me over when I saw that the OpenCL implementation took 3 seconds to run for a 12000x9000 image, boasting an approximate 22x performance boost.
 
 ```python
 # Version 5.0
@@ -317,4 +317,4 @@ if __name__ == "__main__":
 ```
 
 ## The End(?)
-So ends my development journey for this particular script. Admittedly I still don't quite understand version 5.0 myself, but maybe one day I will once again be bored to read OpenCL's documentation. Until that day, I hope that you enjoyed my story.
+So ends my development journey for this particular script. Admittedly I still don't quite understand version 5.0 myself, but maybe one day I will once again be bored enough to read OpenCL's documentation. Until that day, I hope that you enjoyed my story.
