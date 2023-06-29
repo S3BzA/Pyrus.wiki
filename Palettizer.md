@@ -79,18 +79,19 @@ cv.imwrite("output2.jpg", output_image)
 ```
 
 ## Version 3.0: How would Markus Persson optimise memory usage?
-I previously mentioned I am an avid enjoyer of Minecraft, of which Mr. Persson is the creator. I realise that when playing, Minecraft does not load render the entirety of it's virtual landscape at once (as your computer would most likely combust spontaneously in spectacular fashion) and instead would load 16x16x16 blocks at a time, referred to as chunks. For lack of a better term, I used this 'chunking' methodology for Palettizer which greatly reduced its memory usage but at the cost of some speed.
+I previously mentioned I am an avid enjoyer of Minecraft, of which Mr. Persson is the creator. I realise that when playing, Minecraft does not render the entirety of it's virtual landscape at once (as your computer would most likely combust spontaneously in spectacular fashion) and instead would load 16x16x16 blocks at a time, referred to as chunks. For lack of a better term, I used this 'chunking' methodology for Palettizer which greatly reduced its memory usage but at the cost of some speed.
 
 I set the chunk size to a static value of 100px x 100px to start off with. If it were not for future optimisations that made chunking obsolete, I would most likely have made it so that a chunk was a percentage of the image's width and height as using a size of 100 on a 150px x 150px image will have been suboptimal.
 
 ```python
+# Version 3.0
 import cv2 as cv
 import numpy as np
 from matplotlib import colors
 
 chunk_size = 100  # Adjust this value as per your requirements
 
-image = cv.imread('igaimg.jpg', cv.IMREAD_COLOR)
+image = cv.imread('example.jpg', cv.IMREAD_COLOR)
 image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
 
 hex_values = [
@@ -120,3 +121,63 @@ for i in range(0, image.shape[0], chunk_size):
 output_image = cv.cvtColor(output_image, cv.COLOR_RGB2BGR)
 cv.imwrite("output3.jpg", output_image)
 ``` 
+
+## Version 4.0: Of Thimbles and Threads
+Okay now I know, I know... It's not _real_ multithreading, but luckily I don't care. At the end of the day it made it very fast, so in the great words of Martin Lawrence, "What the problem is?"
+
+As described, I made use of the threading python package. I was only working on a chunk at a time, but each chunk could be worked on in isolation of the other parts of the image, and so multithreading made sense as I could maintain the memory optimisation from version 3.0 and also benefit from the parallelable nature of its implementation.
+
+Each chunk and its manipulation was allocated to a thread which was later consolidated back into the final product.
+
+```python
+# Version 4.0
+import cv2 as cv
+import numpy as np
+from matplotlib import colors
+import threading
+
+chunk_size = 100
+
+image = cv.imread('example.jpg', cv.IMREAD_COLOR)
+image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
+
+hex_values = [
+    '#00FFFF',
+    '#F0FFFF',
+    '#89CFF0',
+    '#0000FF',
+    #...
+    '#008080',
+    '#40E0D0',
+    '#0437F2',
+    '#40B5AD',
+    '#0818A8'
+]
+colours = np.array([colors.hex2color(hex_value) for hex_value in hex_values])
+colours = (colours * 255).astype(int)
+
+output_image = np.zeros_like(image)
+lock = threading.Lock()
+
+def process_chunk(i, j):
+    chunk = image[i:i+chunk_size, j:j+chunk_size]
+    distances = np.linalg.norm(colours[:, np.newaxis, np.newaxis] - chunk, axis=-1)
+    sim_colour = colours[np.argmin(distances, axis=0)]
+    with lock:
+        output_image[i:i+chunk_size, j:j+chunk_size] = sim_colour.astype(np.uint8)
+
+threads = []
+for i in range(0, image.shape[0], chunk_size):
+    for j in range(0, image.shape[1], chunk_size):
+        thread = threading.Thread(target=process_chunk, args=(i, j))
+        thread.start()
+        threads.append(thread)
+
+# Wait for all threads to finish
+for thread in threads:
+    thread.join()
+
+output_image = cv.cvtColor(output_image, cv.COLOR_RGB2BGR)
+cv.imwrite("output4.jpg", output_image)
+
+```
