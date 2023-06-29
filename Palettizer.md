@@ -16,7 +16,7 @@ import cv2 as cv
 import numpy as np
 from matplotlib import colors
 
-image = cv.imread('cos122.jpeg', cv.IMREAD_COLOR)
+image = cv.imread('example.jpeg', cv.IMREAD_COLOR)
 
 hex_values = [
     '#998AD3',
@@ -43,3 +43,37 @@ cv.imwrite("output.jpg", output_image)
 
 ```
 
+## Version 2.0: Revenge of the List
+At this point I realised after Googling for a bit that list comprehension is what all the cool kids use these days. By removing some loops and coming up with more intelligent ways of manipulating the image performance time was cleft in twain (was actually only about 30% faster but twain sounds funnier).
+
+There was still a long way to go as I was able to go to the toilet and return in time to see the script finish.
+
+```python
+# Version 2.0
+import cv2 as cv
+import numpy as np
+from matplotlib import colors
+
+image = cv.imread('example.jpeg', cv.IMREAD_COLOR)
+
+image = cv.cvtColor(image, cv.COLOR_BGR2RGB)
+
+hex_values = [
+    '#00FFFF',
+    '#F0FFFF',
+    ...
+    '#89CFF0',
+    '#0000FF',
+    '#7393B3'
+]
+
+colours = np.array([colors.hex2color(hex_value) for hex_value in hex_values])
+colours = (colours * 255).astype(int)
+
+distances = np.linalg.norm(colours[:, np.newaxis, np.newaxis] - image, axis=-1)
+sim_colour = colours[np.argmin(distances, axis=0)]
+output_image = sim_colour.astype(np.uint8)
+
+output_image = cv.cvtColor(output_image, cv.COLOR_RGB2BGR)
+cv.imwrite("output2.jpg", output_image)
+```
